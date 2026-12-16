@@ -11,6 +11,8 @@ import { AWS_IAM_POLICY } from "./validate";
 
 export default defineMailConnector<AwsConfig>({
 	provider: "ses",
+	/** Send as: a domain set up on SES by DNS records */
+	sendAs: { methods: ["dns"] },
 	/** Its entry in the system mail senders register: system mail is sent from this address when its domain sends through this provider. */
 	systemMail: { variable: "SES_SYSTEM_EMAIL_FROM" },
 	name: "Amazon SES",
