@@ -13,15 +13,16 @@ after(() => rmSync(directory, { recursive: true, force: true }));
 const mocks = {
 	"next/server": "export const NextResponse={json:(data,init)=>Response.json(data,init)};",
 	"@/lib/cloudflare": "export function getEnv(){return {INBOUND_WEBHOOK_SECRET:'secret',BUCKET:{head:async()=>null,put:async()=>{}}}}",
-	"@/lib/email/intake": "export async function intakeIncomingMail(env,input){globalThis.__intakeInput=input;return {action:'store'}}",
+	"./intake": "export async function intakeIncomingMail(env,input){globalThis.__intakeInput=input;return {action:'store'}}",
+	"@/lib/email/incoming-service": "export async function intakeIncomingMail(env,input){globalThis.__intakeInput=input;return {action:'store'}}",
 	"@/db": "export function getDb(){return {select:()=>({from:()=>({where:()=>({limit:async()=>[{id:'d1'}]})})})}}",
 };
 await build({
 	stdin: {
 		contents: `
 			export * as route from "./src/app/api/inbound/route.ts";
-			export { intakeProviderMail } from "./src/lib/email/provider-intake.ts";
-			export { parseSesNotification } from "./packages/plugin-email-ses/src/notification.ts";
+			export { intakeProviderMail } from "./extensions/plugin-app-email/src/system/lib/incoming/provider-intake.ts";
+			export { parseSesNotification } from "./extensions/plugin-email-ses/src/notification.ts";
 			export { signInbound } from "./src/lib/email/intake-signature.ts";
 		`,
 		resolveDir: root,
@@ -37,7 +38,7 @@ await build({
 	plugins: [{
 		name: "mocks",
 		setup(builder) {
-			builder.onResolve({ filter: /^(next\/server|@\/lib\/cloudflare|@\/lib\/email\/intake|@\/db)$/ }, (args) => ({ path: args.path, namespace: "mock" }));
+			builder.onResolve({ filter: /^(next\/server|@\/lib\/cloudflare|@\/lib\/email\/incoming-service|\.\/intake|@\/db)$/ }, (args) => ({ path: args.path, namespace: "mock" }));
 			builder.onLoad({ filter: /.*/, namespace: "mock" }, (args) => ({ contents: mocks[args.path], loader: "js" }));
 		},
 	}],
